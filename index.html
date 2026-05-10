@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AI Gamble — 百家樂數據分析平台</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Mono:wght@300;400;500&family=Noto+Serif+TC:wght@300;400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<!-- Ambient background particles -->
+<canvas id="ambient-canvas"></canvas>
+
+<!-- ============= 登入 / 註冊 畫面 ============= -->
+<section id="auth-screen" class="screen active">
+  <div class="auth-wrapper">
+    <div class="auth-deco-left">
+      <div class="deco-line"></div>
+      <div class="deco-diamond"></div>
+      <div class="deco-line"></div>
+    </div>
+
+    <div class="auth-card">
+      <div class="auth-card-inner">
+        <div class="logo-lockup">
+          <div class="logo-mark">
+            <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+              <polygon points="24,2 46,13 46,35 24,46 2,35 2,13" stroke="#C9A84C" stroke-width="1" fill="none" opacity="0.6"/>
+              <polygon points="24,8 40,17 40,31 24,40 8,31 8,17" stroke="#C9A84C" stroke-width="0.5" fill="none" opacity="0.3"/>
+              <text x="24" y="29" text-anchor="middle" font-family="Cormorant Garamond" font-size="16" fill="#C9A84C" font-weight="600">AI</text>
+            </svg>
+          </div>
+          <div class="logo-text">
+            <h1 class="logo-title">GAMBLE</h1>
+            <p class="logo-sub">百家樂數據分析平台</p>
+          </div>
+        </div>
+
+        <div class="divider-ornament">
+          <span class="divider-line"></span>
+          <span class="divider-glyph">◆</span>
+          <span class="divider-line"></span>
+        </div>
+
+        <div class="tab-bar">
+          <button class="tab-btn active" data-tab="login">
+            <span class="tab-zh">會員登入</span>
+          </button>
+          <button class="tab-btn" data-tab="register">
+            <span class="tab-zh">註冊新會員</span>
+          </button>
+        </div>
+
+        <!-- 登入 -->
+        <form id="login-form" class="auth-form active">
+          <div class="field-group">
+            <label class="field-label">帳號</label>
+            <div class="field-wrap">
+              <input type="text" id="login-username" required autocomplete="username" placeholder="請輸入帳號" />
+              <span class="field-accent"></span>
+            </div>
+          </div>
+          <div class="field-group">
+            <label class="field-label">密碼</label>
+            <div class="field-wrap">
+              <input type="password" id="login-password" required autocomplete="current-password" placeholder="請輸入密碼" />
+              <span class="field-accent"></span>
+            </div>
+          </div>
+          <button type="submit" class="primary-btn">
+            <span class="btn-text">進入系統</span>
+            <span class="btn-arrow">→</span>
+          </button>
+          <p class="hint-text">資料僅儲存於本機，不上傳任何伺服器</p>
+        </form>
+
+        <!-- 註冊 -->
+        <form id="register-form" class="auth-form">
+          <div class="field-group">
+            <label class="field-label">帳號 <span class="field-rule">（3 字以上）</span></label>
+            <div class="field-wrap">
+              <input type="text" id="reg-username" minlength="3" required placeholder="設定帳號" />
+              <span class="field-accent"></span>
+            </div>
+          </div>
+          <div class="field-group">
+            <label class="field-label">密碼 <span class="field-rule">（6 字以上）</span></label>
+            <div class="field-wrap">
+              <input type="password" id="reg-password" minlength="6" required placeholder="設定密碼" />
+              <span class="field-accent"></span>
+            </div>
+          </div>
+          <div class="field-group">
+            <label class="field-label">確認密碼</label>
+            <div class="field-wrap">
+              <input type="password" id="reg-password2" minlength="6" required placeholder="再次輸入密碼" />
+              <span class="field-accent"></span>
+            </div>
+          </div>
+
+          <!-- 驗證方式選擇 -->
+          <div class="field-group">
+            <label class="field-label">驗證方式</label>
+            <div class="verify-type-bar">
+              <button type="button" class="verify-type-btn active" data-type="email">信箱驗證</button>
+              <button type="button" class="verify-type-btn" data-type="phone">手機驗證</button>
+            </div>
+          </div>
+
+          <!-- 信箱驗證 -->
+          <div id="verify-email-group" class="field-group">
+            <label class="field-label">電子信箱</label>
+            <div class="field-wrap verify-input-row">
+              <input type="email" id="reg-email" placeholder="example@email.com" />
+              <span class="field-accent"></span>
+              <button type="button" class="send-code-btn" id="send-email-btn">發送驗證碼</button>
+            </div>
+            <div class="field-wrap" style="margin-top:10px">
+              <input type="text" id="reg-email-code" placeholder="請輸入 6 位數驗證碼" maxlength="6" />
+              <span class="field-accent"></span>
+            </div>
+          </div>
+
+          <!-- 手機驗證 -->
+          <div id="verify-phone-group" class="field-group" style="display:none">
+            <label class="field-label">手機號碼</label>
+            <div class="field-wrap verify-input-row">
+              <input type="tel" id="reg-phone" placeholder="09xx-xxx-xxx" />
+              <span class="field-accent"></span>
+              <button type="button" class="send-code-btn" id="send-phone-btn">發送驗證碼</button>
+            </div>
+            <div class="field-wrap" style="margin-top:10px">
+              <input type="text" id="reg-phone-code" placeholder="請輸入 6 位數驗證碼" maxlength="6" />
+              <span class="field-accent"></span>
+            </div>
+          </div>
+
+          <button type="submit" class="primary-btn">
+            <span class="btn-text">建立帳號</span>
+            <span class="btn-arrow">→</span>
+          </button>
+        </form>
+
+        <p id="auth-message" class="auth-message"></p>
+
+        <p class="disclaimer-text">⚠ 本網站僅提供歷史數據統計分析教學，不涉及任何博弈行為。使用者需年滿法定年齡並遵守當地法律。</p>
+      </div>
+    </div>
+
+    <div class="auth-deco-right">
+      <div class="deco-line"></div>
+      <div class="deco-diamond"></div>
+      <div class="deco-line"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============= 主畫面 ============= -->
+<section id="main-screen" class="screen">
+  <header class="topbar">
+    <div class="topbar-logo">
+      <svg width="28" height="28" viewBox="0 0 48 48" fill="none">
+        <polygon points="24,2 46,13 46,35 24,46 2,35 2,13" stroke="#C9A84C" stroke-width="1.5" fill="none"/>
+        <text x="24" y="29" text-anchor="middle" font-family="Cormorant Garamond" font-size="14" fill="#C9A84C" font-weight="600">AI</text>
+      </svg>
+      <span class="topbar-title">GAMBLE</span>
+    </div>
+
+    <nav class="nav-tabs">
+      <button class="nav-btn active" data-page="plans">
+        <span class="nav-icon">◈</span>方案選擇
+      </button>
+      <button class="nav-btn" data-page="analyzer">
+        <span class="nav-icon">◈</span>數據分析
+      </button>
+
+      <!-- Dropdown: 功能預覽 -->
+      <div class="nav-dropdown">
+        <button class="nav-btn nav-dropdown-trigger">
+          <span class="nav-icon">◈</span>功能預覽
+          <span class="nav-chevron">▾</span>
+        </button>
+        <div class="nav-dropdown-menu">
+          <div class="nav-dropdown-group">
+            <div class="nav-dropdown-heading">路圖分析</div>
+            <button class="nav-dropdown-item" data-target="bead-road" data-page="analyzer">珠盤路 (Bead Plate)</button>
+            <button class="nav-dropdown-item" data-target="big-road" data-page="analyzer">大路 (Big Road)</button>
+            <button class="nav-dropdown-item" data-target="big-eye-road" data-page="analyzer">大眼仔 (Big Eye Boy)</button>
+            <button class="nav-dropdown-item" data-target="small-road" data-page="analyzer">小路 (Small Road)</button>
+            <button class="nav-dropdown-item" data-target="cockroach-road" data-page="analyzer">曱甴路 (Cockroach Pig)</button>
+          </div>
+          <div class="nav-dropdown-divider"></div>
+          <div class="nav-dropdown-group">
+            <div class="nav-dropdown-heading">統計模型</div>
+            <button class="nav-dropdown-item" data-target="analysis-result" data-page="analyzer">莊閒和基礎勝率</button>
+            <button class="nav-dropdown-item" data-target="analysis-result" data-page="analyzer">Markov 條件機率</button>
+            <button class="nav-dropdown-item" data-target="analysis-result" data-page="analyzer">馬丁格爾風險試算</button>
+            <button class="nav-dropdown-item" data-target="detail-stats" data-page="analyzer">凱利公式下注比例</button>
+            <button class="nav-dropdown-item" data-target="detail-stats" data-page="analyzer">蒙地卡羅模擬</button>
+          </div>
+          <div class="nav-dropdown-divider"></div>
+          <div class="nav-dropdown-group">
+            <div class="nav-dropdown-heading">資料管理</div>
+            <button class="nav-dropdown-item" data-target="history-display" data-page="analyzer">歷史紀錄保存</button>
+            <button class="nav-dropdown-item" data-target="bulk-input" data-page="analyzer">快速貼上字串</button>
+            <button class="nav-dropdown-item" data-target="methods-list" data-page="methods">方法庫瀏覽</button>
+          </div>
+        </div>
+      </div>
+
+      <button class="nav-btn" data-page="methods">
+        <span class="nav-icon">◈</span>方法庫
+      </button>
+      <button class="nav-btn" data-page="account">
+        <span class="nav-icon">◈</span>我的帳戶
+      </button>
+    </nav>
+
+    <div class="user-area">
+      <div class="user-badge">
+        <span class="user-dot"></span>
+        <span id="user-display"></span>
+      </div>
+      <button id="logout-btn" class="ghost-btn">登出</button>
+    </div>
+  </header>
+
+
+  <main class="content">
+
+    <!-- ===== 方案選擇 ===== -->
+    <div id="page-plans" class="page active">
+
+      <div class="pitch-hero">
+        <p class="page-eyebrow">訂閱方案</p>
+
+        <!-- 社會認同 -->
+        <div class="social-proof-bar">
+          <span class="sp-dot"></span>
+          <span class="sp-text">本週已有 <strong>1,247</strong> 位玩家使用 · 最多人選擇進階方案</span>
+        </div>
+
+        <!-- 損失規避 -->
+        <h2 class="pitch-title">一注的價碼<br>換整局的<em>優勢</em></h2>
+        <p class="pitch-body">每一局坐下前，專業玩家已完成路圖解讀、機率計算與資金管理。<strong>AI Gamble</strong> 基於 Markov 鏈與凱利公式，將這套分析流程壓縮到數秒內——讓數據站在你這邊。</p>
+
+        <!-- 錨定 + 社會認同數字 -->
+        <div class="pitch-stats">
+          <div class="pitch-stat"><span class="pitch-stat-num">12+</span><span class="pitch-stat-label">數學模型</span></div>
+          <div class="pitch-stat-divider">◆</div>
+          <div class="pitch-stat"><span class="pitch-stat-num">1,200+</span><span class="pitch-stat-label">活躍用戶</span></div>
+          <div class="pitch-stat-divider">◆</div>
+          <div class="pitch-stat"><span class="pitch-stat-num">即時</span><span class="pitch-stat-label">決策建議</span></div>
+        </div>
+
+        <!-- 稀缺性：限時優惠倒數 -->
+        <div class="scarcity-bar">
+          <span class="scarcity-icon">⏳</span>
+          <span class="scarcity-text">限時優惠：首月 <strong>5 折</strong>，剩餘</span>
+          <span class="countdown" id="offer-countdown">23:47:12</span>
+        </div>
+      </div>
+
+      <!-- Plan header strip -->
+      <div class="feature-table-wrap">
+        <div class="feature-table-header">
+          <div class="ft-label-col"></div>
+          <div class="ft-plan-col"><div class="ft-plan-name">基礎</div><div class="ft-plan-price">NT$2,999<span>/月</span></div><div class="ft-tag-spacer"></div></div>
+          <div class="ft-plan-col featured-col"><div class="ft-plan-name">進階</div><div class="ft-plan-price gold">NT$6,999<span>/月</span></div><div class="ft-featured-tag">最多人選</div></div>
+          <div class="ft-plan-col"><div class="ft-plan-name">專業</div><div class="ft-plan-price">NT$9,999<span>/月</span></div><div class="ft-tag-spacer"></div></div>
+          <div class="ft-plan-col vip-col"><div class="ft-plan-name">VIP</div><div class="ft-plan-price gold">NT$29,999<span>/月</span></div><div class="ft-tag-spacer"></div></div>
+        </div>
+
+        <!-- Category nav tabs -->
+        <div class="ft-category-nav">
+          <button class="ft-cat-btn active" data-cat="road">路圖分析</button>
+          <button class="ft-cat-btn" data-cat="stat">統計模型</button>
+          <button class="ft-cat-btn" data-cat="data">資料管理</button>
+        </div>
+
+        <!-- 路圖分析 -->
+        <div class="ft-category" id="ft-cat-road">
+          <div class="ft-row"><div class="ft-label">珠盤路 / 大路</div><div class="ft-cell on">✦</div><div class="ft-cell on featured-col">✦</div><div class="ft-cell on">✦</div><div class="ft-cell on vip-col">✦</div></div>
+          <div class="ft-row"><div class="ft-label">大眼仔 / 小路 / 曱甴路</div><div class="ft-cell off">—</div><div class="ft-cell on featured-col">✦</div><div class="ft-cell on">✦</div><div class="ft-cell on vip-col">✦</div></div>
+        </div>
+
+        <!-- 統計模型 -->
+        <div class="ft-category" id="ft-cat-stat" style="display:none">
+          <div class="ft-row"><div class="ft-label">莊閒和基礎勝率計算</div><div class="ft-cell on">✦</div><div class="ft-cell on featured-col">✦</div><div class="ft-cell on">✦</div><div class="ft-cell on vip-col">✦</div></div>
+          <div class="ft-row"><div class="ft-label">Markov 條件機率分析</div><div class="ft-cell off">—</div><div class="ft-cell on featured-col">✦</div><div class="ft-cell on">✦</div><div class="ft-cell on vip-col">✦</div></div>
+          <div class="ft-row"><div class="ft-label">馬丁格爾爆倉風險試算</div><div class="ft-cell off">—</div><div class="ft-cell on featured-col">✦</div><div class="ft-cell on">✦</div><div class="ft-cell on vip-col">✦</div></div>
+          <div class="ft-row"><div class="ft-label">凱利公式最佳下注比例</div><div class="ft-cell off">—</div><div class="ft-cell off featured-col">—</div><div class="ft-cell on">✦</div><div class="ft-cell on vip-col">✦</div></div>
+          <div class="ft-row"><div class="ft-label">期望值 / 標準差分析</div><div class="ft-cell off">—</div><div class="ft-cell off featured-col">—</div><div class="ft-cell on">✦</div><div class="ft-cell on vip-col">✦</div></div>
+          <div class="ft-row"><div class="ft-label">蒙地卡羅模擬 (1,000 次)</div><div class="ft-cell off">—</div><div class="ft-cell off featured-col">—</div><div class="ft-cell on">✦</div><div class="ft-cell on vip-col">✦</div></div>
+          <div class="ft-row"><div class="ft-label">蒙地卡羅模擬 (10,000 次)</div><div class="ft-cell off">—</div><div class="ft-cell off featured-col">—</div><div class="ft-cell off">—</div><div class="ft-cell on vip-col">✦</div></div>
+          <div class="ft-row"><div class="ft-label">自定義模型權重調整</div><div class="ft-cell off">—</div><div class="ft-cell off featured-col">—</div><div class="ft-cell off">—</div><div class="ft-cell on vip-col">✦</div></div>
+        </div>
+
+        <!-- 資料管理 -->
+        <div class="ft-category" id="ft-cat-data" style="display:none">
+          <div class="ft-row"><div class="ft-label">歷史紀錄保存</div><div class="ft-cell on">50 局</div><div class="ft-cell on featured-col">200 局</div><div class="ft-cell on">1,000 局</div><div class="ft-cell on vip-col">無限制</div></div>
+          <div class="ft-row"><div class="ft-label">CSV 匯入 / 匯出</div><div class="ft-cell off">—</div><div class="ft-cell off featured-col">—</div><div class="ft-cell on">✦</div><div class="ft-cell on vip-col">✦</div></div>
+          <div class="ft-row"><div class="ft-label">多桌交叉分析</div><div class="ft-cell off">—</div><div class="ft-cell off featured-col">—</div><div class="ft-cell off">—</div><div class="ft-cell on vip-col">✦</div></div>
+        </div>
+
+        <div class="ft-cta-row">
+          <div class="ft-label-col"></div>
+          <div class="ft-cell-cta"><button class="plan-btn select-plan" data-plan="2999">選擇基礎</button></div>
+          <div class="ft-cell-cta featured-col"><button class="plan-btn gold-btn select-plan" data-plan="6999">選擇進階</button></div>
+          <div class="ft-cell-cta"><button class="plan-btn select-plan" data-plan="9999">選擇專業</button></div>
+          <div class="ft-cell-cta vip-col"><button class="plan-btn select-plan" data-plan="29999">選擇 VIP</button></div>
+        </div>
+      </div>
+
+      <!-- 承諾一致性：免費體驗入口 -->
+      <div class="commitment-strip">
+        <div class="cs-left">
+          <span class="cs-icon">◈</span>
+          <div>
+            <p class="cs-title">先體驗，再決定</p>
+            <p class="cs-desc">免費輸入 5 局牌路，親眼看見分析結果後再選方案</p>
+          </div>
+        </div>
+        <button class="cs-btn" onclick="document.querySelector('[data-page=analyzer]').click()">免費體驗 →</button>
+      </div>
+
+      <div class="value-strip">
+        <div class="value-item"><span class="value-icon">◈</span><span class="value-text">每一局都有數據支撐</span></div>
+        <div class="value-item"><span class="value-icon">◈</span><span class="value-text">基於 Markov 鏈與凱利公式</span></div>
+        <div class="value-item"><span class="value-icon">◈</span><span class="value-text">隨時取消，無綁約</span></div>
+      </div>
+
+      <p class="legal-note">※ 本平台僅提供統計分析模擬，不提供也不參與任何賭博活動。所有「勝率」皆基於歷史頻率推算，不構成投注建議。</p>
+    </div>
+
+    <!-- ===== 數據分析 ===== -->
+    <div id="page-analyzer" class="page">
+      <div class="page-header">
+        <p class="page-eyebrow">ANALYZER</p>
+        <h2 class="page-title">百家樂數據分析器</h2>
+        <p class="page-desc">輸入本桌過往開出結果，系統將以多種民間分析方法綜合計算統計勝率與風險</p>
+      </div>
+      <div id="preview-banner" class="preview-banner" style="display:none">
+        <span class="preview-icon">🔒</span>
+        <span class="preview-text">您目前以預覽模式瀏覽。輸入資料與視覺化功能可體驗，完整分析結果需訂閱方案後解鎖。</span>
+        <button class="preview-cta" onclick="document.querySelector('[data-page=plans]').click()">查看方案 →</button>
+      </div>
+
+      <div class="analyzer-grid">
+        <div class="panel">
+          <div class="panel-header">
+            <span class="panel-num">01</span>
+            <h3 class="panel-title">輸入歷史開牌</h3>
+          </div>
+
+          <p class="panel-hint">點擊按鈕新增本桌每一局結果（由舊到新）</p>
+
+          <div class="input-buttons">
+            <button class="input-btn banker" data-val="B">
+              <span class="btn-label-zh">莊</span>
+              <span class="btn-label-en">BANKER</span>
+            </button>
+            <button class="input-btn player" data-val="P">
+              <span class="btn-label-zh">閒</span>
+              <span class="btn-label-en">PLAYER</span>
+            </button>
+            <button class="input-btn tie" data-val="T">
+              <span class="btn-label-zh">和</span>
+              <span class="btn-label-en">TIE</span>
+            </button>
+            <button class="input-btn pair-b" data-val="BP">
+              <span class="btn-label-zh">莊對</span>
+              <span class="btn-label-en">B.PAIR</span>
+            </button>
+            <button class="input-btn pair-p" data-val="PP">
+              <span class="btn-label-zh">閒對</span>
+              <span class="btn-label-en">P.PAIR</span>
+            </button>
+          </div>
+
+          <div class="action-row">
+            <button id="undo-btn" class="action-btn">↶ 上一步</button>
+            <button id="clear-btn" class="action-btn danger">✕ 清空</button>
+            <button id="sample-btn" class="action-btn">⊕ 範例</button>
+          </div>
+
+          <div class="history-header">
+            <h4 class="history-title">歷史紀錄</h4>
+            <span id="history-count" class="history-count">0 局</span>
+          </div>
+          <div id="history-display" class="history-display"></div>
+
+          <div class="bulk-section">
+            <h4 class="bulk-title">快速貼上字串 <span class="bulk-hint">B/P/T</span></h4>
+            <textarea id="bulk-input" placeholder="例：BPPBTBBPBPB..."></textarea>
+            <button id="bulk-btn" class="primary-btn small">套用</button>
+          </div>
+        </div>
+
+        <div class="panel plan-gate" data-required="2999">
+          <div class="panel-header">
+            <span class="panel-num">02</span>
+            <h3 class="panel-title">綜合分析結果</h3>
+          </div>
+          <div id="analysis-result">
+            <div class="empty-state">
+              <div class="empty-icon">◇</div>
+              <p>請先輸入至少 5 局歷史紀錄</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 路圖 -->
+      <div class="panel full-panel">
+        <div class="panel-header">
+          <span class="panel-num">03</span>
+          <h3 class="panel-title">路單視覺化</h3>
+        </div>
+        <div class="roads-grid">
+          <div class="road-section">
+            <h4 class="road-title">珠盤路 <span>Bead Plate</span></h4>
+            <div id="bead-road" class="road-board"></div>
+          </div>
+          <div class="road-section">
+            <h4 class="road-title">大路 <span>Big Road</span></h4>
+            <div id="big-road" class="road-board"></div>
+          </div>
+          <div class="road-section plan-gate" data-required="6999">
+            <h4 class="road-title">大眼仔 <span>Big Eye Boy</span></h4>
+            <div id="big-eye-road" class="road-board small"></div>
+          </div>
+          <div class="road-section plan-gate" data-required="6999">
+            <h4 class="road-title">小路 <span>Small Road</span></h4>
+            <div id="small-road" class="road-board small"></div>
+          </div>
+          <div class="road-section plan-gate" data-required="6999">
+            <h4 class="road-title">曱甴路 <span>Cockroach Pig</span></h4>
+            <div id="cockroach-road" class="road-board small"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 詳細指標 -->
+      <div class="panel full-panel plan-gate" data-required="9999">
+        <div class="panel-header">
+          <span class="panel-num">04</span>
+          <h3 class="panel-title">詳細統計指標</h3>
+        </div>
+        <div id="detail-stats" class="stats-grid">
+          <div class="empty-state"><div class="empty-icon">◇</div><p>尚無資料</p></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== 方法庫 ===== -->
+    <div id="page-methods" class="page">
+      <div class="page-header">
+        <p class="page-eyebrow">KNOWLEDGE BASE</p>
+        <h2 class="page-title">民間分析方法庫</h2>
+        <p class="page-desc">整理各種民間流傳的分析方法，包含數學驗證有效的與被視為玄學迷思的，供使用者學習與比較</p>
+      </div>
+      <div class="methods-list" id="methods-list"></div>
+    </div>
+
+    <!-- ===== 帳戶 ===== -->
+    <div id="page-account" class="page">
+      <div class="page-header">
+        <p class="page-eyebrow">ACCOUNT</p>
+        <h2 class="page-title">我的帳戶</h2>
+      </div>
+      <div class="account-card">
+        <div class="account-avatar">
+          <span id="account-initial">U</span>
+        </div>
+        <div class="account-info">
+          <div class="account-row">
+            <span class="account-label">帳號</span>
+            <span id="acc-username" class="account-value"></span>
+          </div>
+          <div class="account-row">
+            <span class="account-label">註冊日期</span>
+            <span id="acc-created" class="account-value"></span>
+          </div>
+          <div class="account-row">
+            <span class="account-label">目前方案</span>
+            <span id="acc-plan" class="account-value plan-value">未選擇</span>
+          </div>
+          <div class="account-row">
+            <span class="account-label">分析次數</span>
+            <span id="acc-count" class="account-value mono">0</span>
+          </div>
+        </div>
+        <div class="account-divider"></div>
+        <button id="reset-data-btn" class="danger-btn">清除歷史紀錄</button>
+      </div>
+    </div>
+
+  </main>
+
+  <footer class="foot">
+    <span class="foot-logo">AI GAMBLE ANALYTICS</span>
+    <span class="foot-sep">◆</span>
+    <span class="foot-text">本平台僅提供統計教學，不涉及博弈。Responsible Gaming.</span>
+  </footer>
+</section>
+
+<script src="app.js"></script>
+</body>
+</html>
